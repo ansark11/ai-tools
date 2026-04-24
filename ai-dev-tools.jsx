@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 
 const TOOLS = {
   planning: [
@@ -186,11 +186,43 @@ const CATS = [
   { id:"setup", label:"Why your setup matters" },
 ];
 
-const TYPE_COLORS = {
-  Web:     { bg:"#dbeafe", color:"#1e40af" },
-  Mobile:  { bg:"#dcfce7", color:"#166534" },
-  Desktop: { bg:"#fef9c3", color:"#854d0e" },
-};
+function getTheme(dark) {
+  return {
+    pageBg:             dark ? "#0f172a" : "#f9fafb",
+    cardBg:             dark ? "#1e293b" : "#ffffff",
+    cardBorder:         dark ? "#334155" : "#e5e7eb",
+    textPrimary:        dark ? "#f1f5f9" : "#111827",
+    textSecondary:      dark ? "#94a3b8" : "#6b7280",
+    tabBarBorder:       dark ? "#334155" : "#e5e7eb",
+    activeTabColor:     dark ? "#60a5fa" : "#3b82f6",
+    inactiveTabColor:   dark ? "#94a3b8" : "#6b7280",
+    mutedPillBg:        dark ? "#1e293b" : "#f3f4f6",
+    mutedPillColor:     dark ? "#94a3b8" : "#6b7280",
+    recommendedPillBg:  dark ? "#451a03" : "#fef3c7",
+    recommendedPillColor: dark ? "#fbbf24" : "#92400e",
+    freePillBg:         dark ? "#052e16" : "#dcfce7",
+    freePillColor:      dark ? "#86efac" : "#166534",
+    yourSetupPillBg:    dark ? "#1e3a5f" : "#dbeafe",
+    yourSetupPillColor: dark ? "#93c5fd" : "#1e40af",
+    strengthsColor:     dark ? "#4ade80" : "#16a34a",
+    limitsColor:        dark ? "#f87171" : "#dc2626",
+    blueAccent:         dark ? "#60a5fa" : "#3b82f6",
+    redAccent:          dark ? "#f87171" : "#dc2626",
+    warningBg:          dark ? "#1c0505" : "#fef2f2",
+    warningBorder:      dark ? "#7f1d1d" : "#fecaca",
+    toggleBg:           dark ? "#334155" : "#e5e7eb",
+    toggleColor:        dark ? "#f1f5f9" : "#374151",
+    typeColors: dark ? {
+      Web:     { bg: "#1e3a5f", color: "#93c5fd" },
+      Mobile:  { bg: "#052e16", color: "#86efac" },
+      Desktop: { bg: "#422006", color: "#fde68a" },
+    } : {
+      Web:     { bg: "#dbeafe", color: "#1e40af" },
+      Mobile:  { bg: "#dcfce7", color: "#166534" },
+      Desktop: { bg: "#fef9c3", color: "#854d0e" },
+    },
+  };
+}
 
 function Pill({ children, bg, color }) {
   return (
@@ -204,64 +236,64 @@ function Pill({ children, bg, color }) {
   );
 }
 
-function ToolCard({ tool }) {
+function ToolCard({ tool, theme }) {
   return (
     <div style={{
-      background:"#fff",
-      border: tool.star ? "2px solid #f59e0b" : "1px solid #e5e7eb",
+      background: theme.cardBg,
+      border: tool.star ? `2px solid #f59e0b` : `1px solid ${theme.cardBorder}`,
       borderRadius:10, padding:"14px 16px", marginBottom:10,
     }}>
       <div style={{ display:"flex", alignItems:"flex-start", justifyContent:"space-between", gap:8, marginBottom:8, flexWrap:"wrap" }}>
         <div style={{ display:"flex", alignItems:"center", gap:8, flexWrap:"wrap" }}>
           <a href={tool.url} target="_blank" rel="noopener noreferrer"
-            style={{ color:"#111827", fontWeight:600, fontSize:14, fontFamily:"monospace", textDecoration:"none" }}>
+            style={{ color: theme.textPrimary, fontWeight:600, fontSize:14, fontFamily:"monospace", textDecoration:"none" }}>
             {tool.name} ↗
           </a>
-          {tool.star && <Pill bg="#fef3c7" color="#92400e">★ recommended</Pill>}
+          {tool.star && <Pill bg={theme.recommendedPillBg} color={theme.recommendedPillColor}>★ recommended</Pill>}
         </div>
         <div style={{ display:"flex", gap:4, flexWrap:"wrap" }}>
-          {tool.types.map(t => <Pill key={t} bg={TYPE_COLORS[t].bg} color={TYPE_COLORS[t].color}>{t}</Pill>)}
-          <Pill bg="#dcfce7" color="#166534">{tool.free}</Pill>
+          {tool.types.map(t => <Pill key={t} bg={theme.typeColors[t].bg} color={theme.typeColors[t].color}>{t}</Pill>)}
+          <Pill bg={theme.freePillBg} color={theme.freePillColor}>{tool.free}</Pill>
         </div>
       </div>
-      <p style={{ margin:"0 0 10px", color:"#6b7280", fontSize:13, lineHeight:1.6 }}>{tool.desc}</p>
-      <div style={{ borderLeft:`3px solid ${tool.star ? "#f59e0b" : "#3b82f6"}`, paddingLeft:10 }}>
-        <p style={{ margin:0, fontSize:13, color:"#111827", lineHeight:1.6 }}>{tool.note}</p>
+      <p style={{ margin:"0 0 10px", color: theme.textSecondary, fontSize:13, lineHeight:1.6 }}>{tool.desc}</p>
+      <div style={{ borderLeft:`3px solid ${tool.star ? "#f59e0b" : theme.blueAccent}`, paddingLeft:10 }}>
+        <p style={{ margin:0, fontSize:13, color: theme.textPrimary, lineHeight:1.6 }}>{tool.note}</p>
       </div>
     </div>
   );
 }
 
-function SetupCard({ setup }) {
+function SetupCard({ setup, theme }) {
   return (
     <div style={{
-      background:"#fff",
-      border: setup.current ? "2px solid #3b82f6" : "1px solid #e5e7eb",
+      background: theme.cardBg,
+      border: setup.current ? `2px solid ${theme.blueAccent}` : `1px solid ${theme.cardBorder}`,
       borderRadius:10, padding:16, marginBottom:12,
     }}>
       <div style={{ display:"flex", alignItems:"center", gap:8, marginBottom:12, flexWrap:"wrap" }}>
-        <span style={{ fontFamily:"monospace", fontWeight:600, fontSize:14, color:"#111827" }}>{setup.name}</span>
-        {setup.current && <Pill bg="#dbeafe" color="#1e40af">your setup</Pill>}
-        <Pill bg="#f3f4f6" color="#6b7280">{setup.tag}</Pill>
-        <Pill bg="#f3f4f6" color="#6b7280">{setup.context} context</Pill>
+        <span style={{ fontFamily:"monospace", fontWeight:600, fontSize:14, color: theme.textPrimary }}>{setup.name}</span>
+        {setup.current && <Pill bg={theme.yourSetupPillBg} color={theme.yourSetupPillColor}>your setup</Pill>}
+        <Pill bg={theme.mutedPillBg} color={theme.mutedPillColor}>{setup.tag}</Pill>
+        <Pill bg={theme.mutedPillBg} color={theme.mutedPillColor}>{setup.context} context</Pill>
       </div>
       <div style={{ display:"grid", gridTemplateColumns:"1fr 1fr", gap:16, marginBottom:12 }}>
         <div>
-          <p style={{ margin:"0 0 6px", fontSize:12, fontWeight:600, color:"#16a34a" }}>Strengths</p>
+          <p style={{ margin:"0 0 6px", fontSize:12, fontWeight:600, color: theme.strengthsColor }}>Strengths</p>
           {setup.strengths.map((s,i) => (
-            <p key={i} style={{ margin:"0 0 4px", fontSize:12, color:"#6b7280", lineHeight:1.5 }}>+ {s}</p>
+            <p key={i} style={{ margin:"0 0 4px", fontSize:12, color: theme.textSecondary, lineHeight:1.5 }}>+ {s}</p>
           ))}
         </div>
         <div>
-          <p style={{ margin:"0 0 6px", fontSize:12, fontWeight:600, color:"#dc2626" }}>Limitations</p>
+          <p style={{ margin:"0 0 6px", fontSize:12, fontWeight:600, color: theme.limitsColor }}>Limitations</p>
           {setup.limits.map((w,i) => (
-            <p key={i} style={{ margin:"0 0 4px", fontSize:12, color:"#6b7280", lineHeight:1.5 }}>– {w}</p>
+            <p key={i} style={{ margin:"0 0 4px", fontSize:12, color: theme.textSecondary, lineHeight:1.5 }}>– {w}</p>
           ))}
         </div>
       </div>
-      <div style={{ borderLeft:"3px solid #3b82f6", paddingLeft:10 }}>
-        <p style={{ margin:"0 0 3px", fontSize:11, fontWeight:600, color:"#3b82f6", textTransform:"uppercase", letterSpacing:"0.05em" }}>Tool strategy</p>
-        <p style={{ margin:0, fontSize:13, color:"#111827", lineHeight:1.6 }}>{setup.implication}</p>
+      <div style={{ borderLeft:`3px solid ${theme.blueAccent}`, paddingLeft:10 }}>
+        <p style={{ margin:"0 0 3px", fontSize:11, fontWeight:600, color: theme.blueAccent, textTransform:"uppercase", letterSpacing:"0.05em" }}>Tool strategy</p>
+        <p style={{ margin:0, fontSize:13, color: theme.textPrimary, lineHeight:1.6 }}>{setup.implication}</p>
       </div>
     </div>
   );
@@ -269,27 +301,44 @@ function SetupCard({ setup }) {
 
 export default function AIToolsKB() {
   const [active, setActive] = useState("planning");
+  const [dark, setDark] = useState(false);
+  const theme = getTheme(dark);
+
+  useEffect(() => {
+    document.body.style.backgroundColor = theme.pageBg;
+    return () => { document.body.style.backgroundColor = ""; };
+  }, [theme.pageBg]);
+
   const totalTools = Object.values(TOOLS).flat().length;
   const activeTools = TOOLS[active];
   const hasStars = activeTools && activeTools.some(t => t.star);
 
   return (
-    <div style={{ background:"#f9fafb", minHeight:"100vh", fontFamily:"system-ui, sans-serif" }}>
+    <div style={{ background: theme.pageBg, minHeight:"100vh", fontFamily:"system-ui, sans-serif" }}>
       <div style={{ maxWidth:800, margin:"0 auto", padding:"24px 20px" }}>
 
         {/* Header */}
-        <div style={{ marginBottom:20 }}>
-          <h1 style={{ margin:"0 0 4px", fontSize:22, fontWeight:700, color:"#111827" }}>AI Dev Tools Knowledge Base</h1>
-          <p style={{ margin:0, fontSize:13, color:"#6b7280" }}>{totalTools} tools across 7 categories — all free or free-tier available</p>
+        <div style={{ display:"flex", alignItems:"flex-start", justifyContent:"space-between", marginBottom:20, gap:12 }}>
+          <div>
+            <h1 style={{ margin:"0 0 4px", fontSize:22, fontWeight:700, color: theme.textPrimary }}>AI Dev Tools Knowledge Base</h1>
+            <p style={{ margin:0, fontSize:13, color: theme.textSecondary }}>{totalTools} tools across 7 categories — all free or free-tier available</p>
+          </div>
+          <button onClick={() => setDark(d => !d)} style={{
+            padding:"6px 12px", background: theme.toggleBg, color: theme.toggleColor,
+            border:"none", borderRadius:6, fontSize:12, cursor:"pointer",
+            fontFamily:"inherit", whiteSpace:"nowrap", flexShrink:0,
+          }}>
+            {dark ? "☀ Light" : "⏾ Dark"}
+          </button>
         </div>
 
         {/* Tab bar */}
-        <div style={{ display:"flex", overflowX:"auto", borderBottom:"1px solid #e5e7eb", marginBottom:20, gap:0 }}>
+        <div style={{ display:"flex", overflowX:"auto", borderBottom:`1px solid ${theme.tabBarBorder}`, marginBottom:20, gap:0 }}>
           {CATS.map(cat => (
             <button key={cat.id} onClick={() => setActive(cat.id)} style={{
               padding:"10px 13px", background:"none", border:"none",
-              borderBottom: active === cat.id ? "2px solid #3b82f6" : "2px solid transparent",
-              color: active === cat.id ? "#3b82f6" : "#6b7280",
+              borderBottom: active === cat.id ? `2px solid ${theme.activeTabColor}` : "2px solid transparent",
+              color: active === cat.id ? theme.activeTabColor : theme.inactiveTabColor,
               fontSize:13, fontWeight: active === cat.id ? 600 : 400,
               cursor:"pointer", whiteSpace:"nowrap", fontFamily:"inherit",
               marginBottom:-1,
@@ -303,21 +352,26 @@ export default function AIToolsKB() {
         {active !== "setup" ? (
           <div>
             {hasStars && (
-              <p style={{ margin:"0 0 14px", fontSize:12, color:"#6b7280" }}>
+              <p style={{ margin:"0 0 14px", fontSize:12, color: theme.textSecondary }}>
                 ★ recommended = specifically useful for your Cline + Gemini workflow
               </p>
             )}
-            {activeTools.map(tool => <ToolCard key={tool.name} tool={tool} />)}
+            {activeTools.map(tool => <ToolCard key={tool.name} tool={tool} theme={theme} />)}
           </div>
         ) : (
           <div>
-            <p style={{ margin:"0 0 20px", fontSize:13, color:"#6b7280", lineHeight:1.7 }}>
+            <p style={{ margin:"0 0 20px", fontSize:13, color: theme.textSecondary, lineHeight:1.7 }}>
               The LLM powering your coding agent changes how you should use the tools in this knowledge base. Here's how your current setup compares.
             </p>
-            {SETUP_DATA.map(s => <SetupCard key={s.name} setup={s} />)}
-            <div style={{ background:"#fef2f2", border:"1px solid #fecaca", borderLeft:"3px solid #ef4444", borderRadius:10, padding:"14px 16px", marginTop:16 }}>
-              <p style={{ margin:"0 0 4px", fontSize:11, fontWeight:600, color:"#dc2626", textTransform:"uppercase", letterSpacing:"0.05em" }}>Universal rule</p>
-              <p style={{ margin:0, fontSize:13, color:"#111827", lineHeight:1.7 }}>
+            {SETUP_DATA.map(s => <SetupCard key={s.name} setup={s} theme={theme} />)}
+            <div style={{
+              background: theme.warningBg,
+              border: `1px solid ${theme.warningBorder}`,
+              borderLeft: `3px solid ${theme.redAccent}`,
+              borderRadius:10, padding:"14px 16px", marginTop:16,
+            }}>
+              <p style={{ margin:"0 0 4px", fontSize:11, fontWeight:600, color: theme.redAccent, textTransform:"uppercase", letterSpacing:"0.05em" }}>Universal rule</p>
+              <p style={{ margin:0, fontSize:13, color: theme.textPrimary, lineHeight:1.7 }}>
                 No LLM — Gemini, Claude, GPT-4, or any other — reliably produces secure code. Security and testing tools in this knowledge base are non-negotiable regardless of your setup.
               </p>
             </div>
